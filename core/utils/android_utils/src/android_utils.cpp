@@ -16,20 +16,31 @@
  * limitations under the License.
  */
 
-#include <unordered_map>
-#include <stdint.h>
-
+#include "android_utils/android_utils.h"
 #include "rga.h"
 
 #ifdef ANDROID
+
 #include <ui/PixelFormat.h>
 #include <hardware/hardware.h>
 
+
 #ifdef USE_HARDWARE_ROCKCHIP
 #include <hardware/hardware_rockchip.h>
-#endif
+#endif /* #ifdef USE_HARDWARE_ROCKCHIP */
+
+#ifdef __cplusplus
+#include <unordered_map>
 
 const static std::unordered_map<uint32_t, uint32_t> android_hal_table = {
+#else
+struct android_hal_format {
+    uint32_t android_format;
+    uint32_t rga_format;
+};
+
+const static struct android_hal_format android_hal_table[] = {
+#endif /* #ifdef __cplusplus */
     // { , RK_FORMAT_ABGR_8888 },
     // { , RK_FORMAT_ARGB_8888 },
     { HAL_PIXEL_FORMAT_BGRA_8888, RK_FORMAT_BGRA_8888 },
@@ -85,14 +96,27 @@ const static std::unordered_map<uint32_t, uint32_t> android_hal_table = {
     // { , RK_FORMAT_RGBA2BPP },
     // { , RK_FORMAT_UNKNOWN },
 };
-#else
-const static std::unordered_map<uint32_t, uint32_t> android_hal_table;
-#endif
 
 uint32_t get_format_from_android_hal(uint32_t android_hal_format) {
+#ifdef __cplusplus
     auto entry = android_hal_table.find(android_hal_format);
     if (entry == android_hal_table.end())
         return RK_FORMAT_UNKNOWN;
 
     return entry->second;
+#else
+    int i;
+
+    for (i = 0; i < sizeof(android_hal_table) / sizeof(android_hal_table[0]); i++) {
+        if (android_hal_table[i].android_format == android_hal_format)
+            return android_hal_table[i].rga_format;
+    }
+
+    return RK_FORMAT_UNKNOWN;
+#endif
 }
+#else
+uint32_t get_format_from_android_hal(uint32_t android_hal_format) {
+    return RK_FORMAT_UNKNOWN;
+}
+#endif /* #ifdef ANDROID */
