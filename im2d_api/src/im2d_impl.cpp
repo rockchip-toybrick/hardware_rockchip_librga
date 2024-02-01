@@ -1060,9 +1060,9 @@ IM_STATUS rga_check_blend(rga_buffer_t src, rga_buffer_t pat, rga_buffer_t dst, 
     pat_fmt = pat.format;
     dst_fmt = dst.format;
 
-    src_isRGB = NormalRgaIsRgbFormat(src_fmt);
-    pat_isRGB = NormalRgaIsRgbFormat(pat_fmt);
-    dst_isRGB = NormalRgaIsRgbFormat(dst_fmt);
+    src_isRGB = is_rga_format(src_fmt);
+    pat_isRGB = is_rga_format(pat_fmt);
+    dst_isRGB = is_rga_format(dst_fmt);
 
     /**************** blend mode check ****************/
     switch (mode_usage & IM_ALPHA_BLEND_MASK) {
@@ -1070,7 +1070,7 @@ IM_STATUS rga_check_blend(rga_buffer_t src, rga_buffer_t pat, rga_buffer_t dst, 
         case IM_ALPHA_BLEND_DST :
             break;
         case IM_ALPHA_BLEND_SRC_OVER :
-            if (!NormalRgaFormatHasAlpha(src_fmt)) {
+            if (!is_alpha_format(src_fmt)) {
                 IM_LOGW("Blend mode 'src_over' unsupported src format without alpha, "
                         "format[src,src1,dst] = [0x%x(%s), 0x%x(%s), 0x%x(%s)]",
                         src_fmt, translate_format_str(src_fmt),
@@ -1081,7 +1081,7 @@ IM_STATUS rga_check_blend(rga_buffer_t src, rga_buffer_t pat, rga_buffer_t dst, 
             break;
         case IM_ALPHA_BLEND_DST_OVER :
             if (pat_enable) {
-                if (!NormalRgaFormatHasAlpha(pat_fmt)) {
+                if (!is_alpha_format(pat_fmt)) {
                     IM_LOGW("Blend mode 'dst_over' unsupported pat format without alpha, "
                             "format[src,src1,dst] = [0x%x(%s), 0x%x(%s), 0x%x(%s)]",
                             src_fmt, translate_format_str(src_fmt),
@@ -1090,7 +1090,7 @@ IM_STATUS rga_check_blend(rga_buffer_t src, rga_buffer_t pat, rga_buffer_t dst, 
                     return IM_STATUS_NOT_SUPPORTED;
                 }
             } else {
-                if (!NormalRgaFormatHasAlpha(dst_fmt)) {
+                if (!is_alpha_format(dst_fmt)) {
                     IM_LOGW("Blend mode 'dst_over' unsupported dst format without alpha, "
                             "format[src,src1,dst] = [0x%x(%s), 0x%x(%s), 0x%x(%s)]",
                             src_fmt, translate_format_str(src_fmt),
@@ -1101,7 +1101,7 @@ IM_STATUS rga_check_blend(rga_buffer_t src, rga_buffer_t pat, rga_buffer_t dst, 
             }
             break;
         default :
-            if (!(NormalRgaFormatHasAlpha(src_fmt) || NormalRgaFormatHasAlpha(dst_fmt))) {
+            if (!(is_alpha_format(src_fmt) || is_alpha_format(dst_fmt))) {
                 IM_LOGW("Blend mode unsupported format without alpha, "
                         "format[src,src1,dst] = [0x%x(%s), 0x%x(%s), 0x%x(%s)]",
                         src_fmt, translate_format_str(src_fmt),
@@ -1774,9 +1774,9 @@ IM_STATUS rga_task_submit(im_job_handle_t job_handle, rga_buffer_t src, rga_buff
     /* special config for color space convert */
     if ((dst.color_space_mode & IM_YUV_TO_RGB_MASK) && (dst.color_space_mode & IM_RGB_TO_YUV_MASK)) {
         if (rga_is_buffer_valid(pat) &&
-            NormalRgaIsYuvFormat(src.format) &&
-            NormalRgaIsRgbFormat(pat.format) &&
-            NormalRgaIsYuvFormat(dst.format)) {
+            is_yuv_format(src.format) &&
+            is_rgb_format(pat.format) &&
+            is_yuv_format(dst.format)) {
             dstinfo.color_space_mode = dst.color_space_mode;
         } else {
             IM_LOGW("Not yuv + rgb -> yuv does not need for color_sapce_mode R2Y & Y2R, please fix, "
@@ -1788,12 +1788,12 @@ IM_STATUS rga_task_submit(im_job_handle_t job_handle, rga_buffer_t src, rga_buff
         }
     } else if (dst.color_space_mode & (IM_YUV_TO_RGB_MASK)) {
         if (rga_is_buffer_valid(pat) &&
-            NormalRgaIsYuvFormat(src.format) &&
-            NormalRgaIsRgbFormat(pat.format) &&
-            NormalRgaIsRgbFormat(dst.format)) {
+            is_yuv_format(src.format) &&
+            is_rgb_format(pat.format) &&
+            is_rgb_format(dst.format)) {
             dstinfo.color_space_mode = dst.color_space_mode;
-        } else if (NormalRgaIsYuvFormat(src.format) &&
-                   NormalRgaIsRgbFormat(dst.format)) {
+        } else if (is_yuv_format(src.format) &&
+                   is_rgb_format(dst.format)) {
             dstinfo.color_space_mode = dst.color_space_mode;
         } else {
             IM_LOGW("Not yuv to rgb does not need for color_sapce_mode, please fix, "
@@ -1805,12 +1805,12 @@ IM_STATUS rga_task_submit(im_job_handle_t job_handle, rga_buffer_t src, rga_buff
         }
     } else if (dst.color_space_mode & (IM_RGB_TO_YUV_MASK)) {
         if (rga_is_buffer_valid(pat) &&
-            NormalRgaIsRgbFormat(src.format) &&
-            NormalRgaIsRgbFormat(pat.format) &&
-            NormalRgaIsYuvFormat(dst.format)) {
+            is_rgb_format(src.format) &&
+            is_rgb_format(pat.format) &&
+            is_yuv_format(dst.format)) {
             dstinfo.color_space_mode = dst.color_space_mode;
-        } else if (NormalRgaIsRgbFormat(src.format) &&
-                   NormalRgaIsYuvFormat(dst.format)) {
+        } else if (is_rgb_format(src.format) &&
+                   is_yuv_format(dst.format)) {
             dstinfo.color_space_mode = dst.color_space_mode;
         } else {
             IM_LOGW("Not rgb to yuv does not need for color_sapce_mode, please fix, "
@@ -1824,17 +1824,17 @@ IM_STATUS rga_task_submit(im_job_handle_t job_handle, rga_buffer_t src, rga_buff
                dst.color_space_mode & IM_FULL_CSC_MASK) {
         /* Get default color space */
         if (src.color_space_mode == IM_COLOR_SPACE_DEFAULT) {
-            if  (NormalRgaIsRgbFormat(src.format)) {
+            if  (is_rgb_format(src.format)) {
                 src.color_space_mode = IM_RGB_FULL;
-            } else if (NormalRgaIsYuvFormat(src.format)) {
+            } else if (is_yuv_format(src.format)) {
                 src.color_space_mode = IM_YUV_BT601_LIMIT_RANGE;
             }
         }
 
         if (dst.color_space_mode == IM_COLOR_SPACE_DEFAULT) {
-            if  (NormalRgaIsRgbFormat(dst.format)) {
+            if  (is_rgb_format(dst.format)) {
                 dst.color_space_mode = IM_RGB_FULL;
-            } else if (NormalRgaIsYuvFormat(dst.format)) {
+            } else if (is_yuv_format(dst.format)) {
                 dst.color_space_mode = IM_YUV_BT601_LIMIT_RANGE;
             }
         }
