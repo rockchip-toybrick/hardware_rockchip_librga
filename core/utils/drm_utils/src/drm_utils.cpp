@@ -16,9 +16,12 @@
  * limitations under the License.
  */
 
-#include "rga.h"
-#include "drm_fourcc.h"
 #include "drm_utils/drm_utils.h"
+#include "rga.h"
+
+#ifndef RGA_UTILS_DRM_DISABLE
+
+#include "drm_fourcc.h"
 
 #ifdef __cplusplus
 #include <unordered_map>
@@ -107,3 +110,10 @@ uint32_t get_format_from_drm_fourcc(uint32_t drm_fourcc) {
     return RK_FORMAT_UNKNOWN;
 #endif /* #ifdef __cplusplus */
 }
+
+#else
+uint32_t get_format_from_drm_fourcc(uint32_t drm_fourcc) {
+    return RK_FORMAT_UNKNOWN;
+}
+
+#endif /* #ifndef RGA_UTILS_DRM_DISABLE */
